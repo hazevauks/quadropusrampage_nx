@@ -1,19 +1,22 @@
-# Notes
+# quadropusrampage_nx — port notes
 
-Where the port stands, what the game is made of, and the plan.
+Port of **Quadropus Rampage 100.0.28** (`com.bscotch.quadropus`, versionCode
+100000028, armeabi-v7a) to Nintendo Switch on the
+[android32](https://github.com/aks796/android32) runtime (submodule at
+`runtime/`, commit `4b5e470`).
 
-## The game, from its APK
+State: **not yet run on hardware with this build.** An earlier test with 100.0.41
+loaded the libraries and ran their constructors, then crashed in `Startup` (below).
+`docs/release-completion.md` has what is left.
 
-Quadropus Rampage 100.0.41 (`com.bscotch.quadropus`, versionCode 100000041),
-from Google Play as a split install.
+## The game
 
 | | |
 | --- | --- |
-| Engine | GameMaker, compiled with YYC: 9,655 exported `gml_*` symbols in `libyoyo.so`, ARM mode |
+| Engine | GameMaker, compiled with YYC: the game's code is in `libyoyo.so`, ARM mode, 37,354 exported symbols |
 | Native ABIs | armeabi-v7a, arm64-v8a, x86, x86_64 |
-| Libraries (v7a) | `libyoyo.so` 28 MB, `libc++_shared.so`, `liboboe.so` (audio), `libpairipcore.so` (not loaded, below) |
-| `base.apk` | `assets/game.droid` (20 MB, deflated), the music, `classes.dex` |
-| `split_config.armeabi_v7a.apk` | the libraries |
+| Libraries (v7a) | `libyoyo.so` 24 MB, `libc++_shared.so`, `liboboe.so` (audio) |
+| The APK | one file, 84 MB: `assets/game.droid` (20 MB, deflated), the music, `classes.dex`, the libraries |
 | NDK | r21 |
 | Orientation | landscape |
 
@@ -21,47 +24,31 @@ The APK has 64-bit libraries too. This port takes the 32-bit route on purpose:
 it shares the android32 runtime and the loader with `onaftrilogy_nx`, the
 closest port (the same engine).
 
-## The split APK
+## Why 100.0.28, not 100.0.41
 
-Two APK roles (`PORT_APK_ROLES`): the game (holds `assets/game.droid`) and its
-libraries (hold `lib/armeabi-v7a/libyoyo.so`). The runtime goes on with
-`base.apk`: manifest, classes.txt, APK cache, and the path the runner is given.
-`qr_main.c`'s setup step unpacks the libraries from whichever APK has them.
-
-## `libpairipcore.so`: why this APK does not run
-
-**This APK (100.0.41 from Google Play) cannot run on this port.** It needs an APK
-without the protection.
-
-Google Play's integrity layer (Play Automatic Protection). What the files show:
+100.0.41, the last release, carries `libpairipcore.so`, Google Play's integrity
+layer (Play Automatic Protection), and cannot run on this port:
 
 - `libyoyo.so` and `liboboe.so` name it in `DT_NEEDED` and import one symbol
-  from it, `ExecuteProgram`.
-- The import's only user is a small stub added at `DT_INIT`, in pages of their
-  own (`0x19a4000`-`0x19a7fff` in `libyoyo.so`). No branch from `.text` reaches
-  those pages. The stub runs a program named after an asset in the APK.
-- `.text` is plain, but not all of the data is. The start of `g_RomDisk` (the
-  runner's built-in textures, at `0x16a6998`, about 100 KB of it) is scrambled in
-  the file. In `onaftrilogy_nx`'s runner the same 494,980-byte table starts plain,
-  with a count of 18. The game's code only hands it to `RomDisk::Init`, so the
-  stub is the only thing placed to unseal it. (An entropy figure for a whole
-  section hid this; per-block figures show it.)
-- The Java half (`com.pairip.*`) is in the dex, which never runs here.
+  from it, `ExecuteProgram`. Its only user is a small stub added at `DT_INIT`.
+- `.text` is plain, but the start of `g_RomDisk` (the runner's built-in textures,
+  about 100 KB of it) is scrambled in the file. In 100.0.28 and in
+  `onaftrilogy_nx`'s runner the same 494,980-byte table starts plain, with a count
+  of 18. The game's code only hands it to `RomDisk::Init`, so the stub is the only
+  thing placed to unseal it. (An entropy figure for a whole section hid this;
+  per-block figures show it.)
+- On hardware (2026-11-01): `RomDisk::Init` reads a negative count,
+  `RomDisk::LoadTexture(15)` from `GraphicsPerf::Init` passes a null pointer, and
+  `Graphics::CreateTextureFromFile` faults at +0xc8 reading the file's magic.
 
-The first hardware run (2026-11-01) crashes as that predicts, during `Startup`:
-`RomDisk::Init` reads a negative count, `RomDisk::LoadTexture(15)` from
-`GraphicsPerf::Init` passes a null pointer, and `Graphics::CreateTextureFromFile`
-faults at +0xc8 reading the file's magic.
+**Do not work through the protection:** no reversing or emulating it, no faking the
+environment it checks, no restoring what it seals. The game's developer turned it
+on. The port's APK role rejects any APK with that library (`PORT_APK_ROLES`), so a
+protected build ends in a clear message, not a crash.
 
-The port neither loads nor implements the library: `so_execute_init_array()` runs
-`.init_array` only, not `DT_INIT`, and `ExecuteProgram` stays unresolved, on purpose
-(`tools/imports.cfg`). **Do not work through the protection:** no reversing or
-emulating it, no faking the environment it checks, no restoring what it seals. The
-game's developer turned it on. The way forward is another APK.
-
-To check an APK: `lib/armeabi-v7a/libpairipcore.so` must not be there, and the
-`lib/armeabi-v7a/` libraries must exist at all. An older release may have an older
-runner, so its natives and imports need checking again (`tools/imports.cfg`).
+100.0.28 has none of it: no `libpairipcore.so`, no `DT_NEEDED` on it, no `DT_INIT`
+stub, no `com.pairip` classes, and `g_RomDisk` plain. Its natives and imports are
+the ones the port was written for.
 
 ## The account service's license check
 
@@ -72,18 +59,16 @@ answers it like every other extension: nothing that means success.
 
 ## Ads
 
-There are none in this version. The dex has no ad SDK, the game's code references
-none of the runner's `ads_*` functions, and `AdvertisingBase` is GameMaker's
-empty stock class. `button_store_adsmasher` is a store icon. So `dantheman_nx`'s
-treatment (rewards without the ad) has nothing to apply to; there is no rewarded
-video to answer.
+There are none. The dex has no ad SDK, the game's code references none of the
+runner's `ads_*` functions, and `IAdvertising` / `RunnerAdExt` are GameMaker's stock
+classes. `button_store_adsmasher` is a store icon. So `dantheman_nx`'s treatment
+(rewards without the ad) has nothing to apply to.
 
 ## Purchases
 
-The store goes through `GooglePlayBillingExtension`: `RunnerJNILib.
-CallExtensionFunction`. `qr_java.c` answers every extension with 0 or `""`, so the
-store stays disconnected and a purchase cannot complete. It does not unlock
-anything by itself, on purpose.
+The store goes through the billing extension: `RunnerJNILib.CallExtensionFunction`.
+`qr_java.c` answers every extension with 0 or `""`, so the store stays disconnected
+and a purchase cannot complete. It does not unlock anything by itself, on purpose.
 
 ## The runner's Java side
 
@@ -105,7 +90,8 @@ From `classes.dex` (`DemoRenderer` and friends):
 
 ## Gamepad
 
-`GamepadHandler_API12` and `libyoyo.so`'s `AndroidGamepad*`:
+`GamepadHandler_API12` and `libyoyo.so`'s `AndroidGamepad*` (read in 100.0.41; to
+confirm on hardware with this build):
 
 - `onGamepadChange()` makes the runner call `EnumerateGamepadDevices`, which
   reports devices with `onGPDeviceAdded(id, name, desc, product, vendor, axes,
@@ -131,14 +117,13 @@ file: it adds `SLVolumeItf`, which the runner's OpenAL output requires.
 
 ## Roadmap
 
-**Blocked:** waiting for an APK without `libpairipcore.so` (above).
-
 1. **The raw port**
    1. The repository, the launcher (Quadropus Rampage, hazevauks, its icon) and
       the GitHub Actions build. *(done)*
-   2. Loading the libraries: imports, constructors. *(works on hardware)*
+   2. Loading the libraries: imports, constructors. *(worked on hardware with
+      100.0.41)*
    3. The Java side: the frame loop, touch, gamepad, HTTP failures, extensions.
-      *(written; `Startup` crashes first on this APK, so the rest is untested)*
+      *(written, untested on hardware)*
    4. Graphics (GLES 2 on Mesa), audio, files and saves: from the hardware logs.
 2. **Controls:** the game's own gamepad support, in its default layout. *(written,
    untested on hardware)*

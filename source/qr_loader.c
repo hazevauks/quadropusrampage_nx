@@ -10,11 +10,6 @@
  * before any is resolved, so each sees the others' exports; then each is
  * sealed as code (RX text, RW data) before anything in it runs.
  *
- * libyoyo.so and liboboe.so also name libpairipcore.so in DT_NEEDED. It is not
- * loaded: their one import of it, ExecuteProgram, is reached only by a stub at
- * DT_INIT, which so_execute_init_array() does not run. The import stays
- * unresolved on purpose (tools/imports.cfg) and is logged as such.
- *
  * The natives (Java_com_yoyogames_runner_RunnerJNILib_*) are exported by name:
  * the Java binds them lazily (no JNI_OnLoad, no RegisterNatives). They are
  * looked up once into g_rn. MIT.

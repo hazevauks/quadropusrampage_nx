@@ -25,6 +25,7 @@ AndroidManifest.xml
 /libnx32/
 # build outputs
 /build/
+/source/imports.c
 /SD_CARD/
 /SD_CARD.zip
 *.elf

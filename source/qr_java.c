@@ -140,7 +140,7 @@ H(h_doubleValue) {
  * strings "". The store stays offline, purchases and sign-ins never complete.
  * Each function is logged once. */
 static int returns_string(const char *fn) {
-  static const char *const k[] = {"GetOriginalJson", "GetSignature", "clipboard_get", "Sku_Get"};
+  static const char *const k[] = {"GetOriginalJson", "GetSignature", "QueryPurchases", "clipboard_get", "Sku_Get"};
   if (strstr(fn, "Micros"))
     return 0;
   for (unsigned i = 0; i < sizeof k / sizeof k[0]; i++)

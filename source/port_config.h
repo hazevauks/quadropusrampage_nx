@@ -11,26 +11,22 @@
 #define PORT_TITLE    "Quadropus Rampage"
 #define PORT_NAME     "quadropusrampage_nx"
 #define PORT_PACKAGE  "com.bscotch.quadropus"
-#define PORT_BANNER   "quadropusrampage_nx: Quadropus Rampage (GameMaker runner, armeabi-v7a)"
+#define PORT_BANNER   "quadropusrampage_nx: Quadropus Rampage 100.0.28 (GameMaker runner, armeabi-v7a)"
 
-#define PORT_APK_DESC "Quadropus Rampage (com.bscotch.quadropus: base.apk and split_config.armeabi_v7a.apk)"
-/* The APKs, by what is in them (any file names). The game comes from Google
- * Play as a split install: base.apk holds game.droid and the music, and
- * split_config.armeabi_v7a.apk the libraries. One merged APK holding both is
- * role 0 alone, so role 1 is optional. */
-#define QR_ROLE_GAME 0
-#define QR_ROLE_LIBS 1
-#define PORT_APK_ROLES                                                                   \
-  {.what = "the game", .need = (const char *const[]){"assets/game.droid", NULL},         \
-   .package = PORT_PACKAGE},                                                             \
-  {.what = "the game's 32-bit libraries",                                                \
-   .need = (const char *const[]){"lib/armeabi-v7a/libyoyo.so", NULL},                    \
-   .flags = RT_APK_OPTIONAL}
+#define PORT_APK_DESC "Quadropus Rampage 100.0.28 (com.bscotch.quadropus)"
+/* The APK, by what is in it (any file name): one file with the game's data and
+ * its 32-bit libraries. A build with Google Play's protection is not the game
+ * here: its data is sealed (NOTES.md). */
+#define PORT_APK_ROLES                                                                        \
+  {.what = "the game",                                                                        \
+   .need = (const char *const[]){"assets/game.droid", "lib/armeabi-v7a/libyoyo.so", NULL},    \
+   .reject = (const char *const[]){"lib/armeabi-v7a/libpairipcore.so", NULL},                 \
+   .package = PORT_PACKAGE, .version_code = 100000028}
 
 #define PORT_LAUNCHER_BYLINE "by hazevauks (the Switch port); the game by Butterscotch Shenanigans"
 #define PORT_LAUNCHER_START_NOTE "(the first start unpacks the game's libraries from the APK)"
 
-/* The modules' highest p_vaddr + p_memsz: libyoyo.so 26.7 MB, libc++_shared.so
+/* The modules' highest p_vaddr + p_memsz: libyoyo.so 25.6 MB, libc++_shared.so
  * 0.6 MB, liboboe.so 0.3 MB. */
 #define PORT_SO_REGION_BYTES (32u * 1024 * 1024)
 

@@ -4,7 +4,6 @@ AAssetManager_open 0
 AAsset_close 0
 AAsset_getLength 0
 AAsset_read 0
-ExecuteProgram 1
 SL_IID_ANDROIDCONFIGURATION 0
 SL_IID_ANDROIDSIMPLEBUFFERQUEUE 0
 SL_IID_BUFFERQUEUE 0
