@@ -1,0 +1,50 @@
+# No game files, ever: the player supplies their own APK.
+*.apk
+*.apks
+*.xapk
+*.apkm
+*.obb
+/apk/
+# the APK unpacked here for reading (libraries, dex, game.droid, sounds)
+/com.bscotch.*/
+*.so
+*.dex
+*.droid
+*.ogg
+*.otf
+*.arsc
+/assets/
+/lib/
+/res/
+/META-INF/
+AndroidManifest.xml
+# reference checkouts of other ports, for reading only
+/_refs/
+# the Mesa build and libnx32 (downloaded or built, not kept here)
+/portlibs32/
+/libnx32/
+# build outputs
+/build/
+/SD_CARD/
+/SD_CARD.zip
+*.elf
+*.nsp
+*.nso
+*.npdm
+*.nacp
+*.nro
+*.build
+*.map
+/launcher/build/
+/launcher/romfs/
+# logs from a console (they carry the console's install id): not shared
+/SD_LOG/
+/debug/
+debug.log
+crash.log
+# host tooling
+__pycache__/
+/.venv/
+.DS_Store
+Thumbs.db
+desktop.ini
