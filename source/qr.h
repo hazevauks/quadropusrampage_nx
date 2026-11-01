@@ -40,6 +40,7 @@ extern QrNatives g_rn;
 
 int qr_load_runner(void);         /* qr_loader.c */
 void qr_run_constructors(void);
+uintptr_t qr_runner_symbol(const char *name); /* an export's address, 0 if none */
 
 /* ---------------------------------------------------------- the Java side */
 #define QR_RJNI "com/yoyogames/runner/RunnerJNILib"
@@ -62,5 +63,6 @@ void qr_input_enumerate(void);    /* RunnerJNILib.EnumerateGamepadDevices */
 /* ---------------------------------------------------------- the game loop */
 void qr_game_run(const char *apk); /* qr_run.c */
 void qr_window(int *w, int *h);
+void qr_art_init(void);            /* qr_art.c: the picture in the bars */
 
 #endif /* QR_H */

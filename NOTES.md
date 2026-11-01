@@ -5,9 +5,9 @@ Port of **Quadropus Rampage 100.0.28** (`com.bscotch.quadropus`, versionCode
 [android32](https://github.com/aks796/android32) runtime (submodule at
 `runtime/`, commit `4b5e470`).
 
-State: **not yet run on hardware with this build.** An earlier test with 100.0.41
-loaded the libraries and ran their constructors, then crashed in `Startup` (below).
-`docs/release-completion.md` has what is left.
+State: **plays on hardware** (first run 2026-11-01: handheld, with sound and the
+controller, no crash). The menus' pointer and the picture in the bars below are
+newer than that run and untested. `docs/release-completion.md` has what is left.
 
 ## The game
 
@@ -88,10 +88,40 @@ From `classes.dex` (`DemoRenderer` and friends):
   connection ends in `HttpResultString("IOException", 404, id)`. `qr_java.c` gives
   the same answer at the start of the next frame.
 
+## The menus' pointer
+
+The menus cannot be used with a controller as the game ships, and it is not the
+port's input: the first run's log shows the gamepad found and mapped. The game has
+its own pointer, `obj_cursor`, and every menu asks for it in its Create event
+(`spawn_cursor`: main menu, store, pause, fortify, library, pets, masteries, skins,
+character, game modes, the death screen). It moves with a stick and presses what is
+under it (`instance_position`, then the button's alarm).
+
+`spawn_cursor` makes it only if `check_current_gamepad()` says so, and that script
+opens with: on iOS or Android, no gamepad. So the phones never get the pointer.
+
+`qr_loader.c` patches the two comparisons with `os_android` in that script
+(`mov r1, #4` at +0x1b0 and +0x5e0, one word each, after checking the code is
+100.0.28's), so it runs the way it does on a console. `os_type` itself stays
+Android everywhere else. The script's other callers (`obj_interface`, `obj_store`,
+`o_mainmenu`, `obj_library`, `obj_masteries`, `obj_patchnotes`) now see a gamepad
+too: to check on hardware whether touch play in a run changes.
+
+## The picture in the bars
+
+`RenderSurface_AspectAdjusted` (from `Draw_Room`, with `g_KeepAspectRatio`) draws the
+application surface as a stretched quad, as large as it fits and centred: not a
+viewport, so a wrapped `glViewport` would not see the bars. `qr_art.c` does the same
+arithmetic on `g_ApplicationWidth` / `g_ApplicationHeight` every frame and, from the
+present hook, fills the bars with the matching part of `art/sides.rgba` (597x335,
+stretched to the window, so only its edges show). All GL state it touches is saved
+and put back, as in `dantheman_nx`'s `dtm_splash.c`. The log's `[art]` line gives the
+sizes whenever they change.
+
 ## Gamepad
 
-`GamepadHandler_API12` and `libyoyo.so`'s `AndroidGamepad*` (read in 100.0.41; to
-confirm on hardware with this build):
+`GamepadHandler_API12` and `libyoyo.so`'s `AndroidGamepad*`; found and mapped on
+hardware:
 
 - `onGamepadChange()` makes the runner call `EnumerateGamepadDevices`, which
   reports devices with `onGPDeviceAdded(id, name, desc, product, vendor, axes,
@@ -120,14 +150,13 @@ file: it adds `SLVolumeItf`, which the runner's OpenAL output requires.
 1. **The raw port**
    1. The repository, the launcher (Quadropus Rampage, hazevauks, its icon) and
       the GitHub Actions build. *(done)*
-   2. Loading the libraries: imports, constructors. *(worked on hardware with
-      100.0.41)*
+   2. Loading the libraries: imports, constructors. *(done)*
    3. The Java side: the frame loop, touch, gamepad, HTTP failures, extensions.
-      *(written, untested on hardware)*
-   4. Graphics (GLES 2 on Mesa), audio, files and saves: from the hardware logs.
-2. **Controls:** the game's own gamepad support, in its default layout. *(written,
-   untested on hardware)*
-3. **Features:** nothing to do for ads (above).
+      *(done)*
+   4. Graphics (GLES 2 on Mesa), audio, files and saves. *(played on hardware)*
+2. **Controls:** the game's own gamepad support, in its default layout; the game's
+   own pointer in the menus. *(the pointer is untested)*
+3. **Features:** nothing to do for ads (above); the picture in the bars. *(untested)*
 
 ## Testing
 

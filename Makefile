@@ -14,3 +14,6 @@ TARGET               := quadropusrampage_nx
 PORT_NPDM_PROGRAM_ID := 0x01000000000010F7
 PORT_NPDM_VERSION    := 0.1.0
 include runtime/runtime.mk
+
+# The picture in the bars, built in by .incbin (source/qr_art.S)
+$(BUILD)/qr_art.o: art/sides.rgba

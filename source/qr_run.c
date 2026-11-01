@@ -222,6 +222,7 @@ void qr_game_run(const char *apk) {
   mkdir(dir, 0777);
 
   egl_up();
+  qr_art_init();
   qr_java_init();
   qr_input_init();
 

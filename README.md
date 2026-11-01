@@ -19,7 +19,7 @@ An unofficial Nintendo Switch wrapper for the Android version of
 ---
 
 The port is built on the [android32](https://github.com/aks796/android32)
-runtime. It has not been played yet:
+runtime. It is not released yet:
 [docs/release-completion.md](docs/release-completion.md) lists what is done and
 what is not, [NOTES.md](NOTES.md) how it works.
 
@@ -66,6 +66,9 @@ by position, as on Android:
 | Sticks, their clicks, D-pad | as labelled |
 | Touch screen | as on a phone (handheld) |
 
+In the menus, the game's own pointer: the stick moves it and a face button presses
+what is under it.
+
 ## Settings
 
 The options (resolution, swapping A and B) are in
@@ -101,8 +104,8 @@ says, `python3 runtime/tools/gen_imports.py`, `./build.sh`, then
 
 Quadropus Rampage is © Butterscotch Shenanigans. This project is not affiliated
 with, endorsed or sponsored by Butterscotch Shenanigans. It contains no code,
-executables or data of the game; its icon and banner show the game's artwork,
-which belongs to its owner.
+executables or data of the game; its icon, banner and the picture beside the game
+show the game's artwork, which belongs to its owner.
 
 ## License
 

@@ -63,6 +63,33 @@ static int bind_natives(void) {
   return missing;
 }
 
+uintptr_t qr_runner_symbol(const char *name) { return so_try_find_addr_rx(runner(), name); }
+
+/* The game's own pointer for the menus (obj_cursor, from spawn_cursor: a stick
+ * moves it, a button presses what is under it) works on every platform but the
+ * phones: check_current_gamepad opens with "os_type is iOS or Android: no
+ * gamepad", and tests for Android once more further on. Here both comparisons
+ * for Android (mov r1, #4, before YYRValue == int) ask for a platform that does
+ * not exist, so the script goes the way it goes on a console. Only where the
+ * code is 100.0.28's. */
+static void native_cursor_on(void) {
+  static const unsigned k_at[] = {0x1b0, 0x5e0};
+  static const uint32_t k_was = 0xe3a01004, k_now = 0xe3a010ff;
+  const uintptr_t fn = qr_runner_symbol("_Z32gml_Script_check_current_gamepadP9CInstanceS0_R8YYRValueiPPS1_");
+  for (unsigned i = 0; fn && i < sizeof k_at / sizeof k_at[0]; i++)
+    if (*(const uint32_t *)(fn + k_at[i]) != k_was) {
+      debugPrintf("[boot] check_current_gamepad is not the code this port knows: no pointer in the menus\n");
+      return;
+    }
+  if (!fn) {
+    debugPrintf("[boot] no check_current_gamepad in this runner: no pointer in the menus\n");
+    return;
+  }
+  for (unsigned i = 0; i < sizeof k_at / sizeof k_at[0]; i++)
+    so_patch_code((void *)(fn + k_at[i]), &k_now, sizeof k_now);
+  debugPrintf("[boot] the game's pointer for the menus is on\n");
+}
+
 static int load_one(const char *lib) {
   char path[512];
   snprintf(path, sizeof path, "%s/%s", dcr_game_root(), lib);
@@ -99,6 +126,7 @@ int qr_load_runner(void) {
     debugPrintf("[boot] libyoyo.so is not the GameMaker runner this port knows\n");
     return -2;
   }
+  native_cursor_on();
   debugPrintf("[boot] GameMaker runner mapped at %p (%d modules)\n", runner()->load_virtbase, g_nmods);
   return 0;
 }
