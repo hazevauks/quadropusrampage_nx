@@ -16,8 +16,9 @@ The port is a wrapper: it loads the game's own code from your APK and gives it
 what it expects from Android. **No game files are included.** You need your own
 copy of the game.
 
-> **Status: work in progress, not yet tested on hardware.** See
-> [NOTES.md](NOTES.md) for where the port stands.
+> **Status: blocked.** The Google Play build (100.0.41) crashes at start-up: its
+> data is sealed by Google Play's protection, which this port does not run. It
+> needs an APK without `libpairipcore.so`. See [NOTES.md](NOTES.md).
 
 ## The game
 

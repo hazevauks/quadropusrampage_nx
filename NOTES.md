@@ -28,7 +28,10 @@ libraries (hold `lib/armeabi-v7a/libyoyo.so`). The runtime goes on with
 `base.apk`: manifest, classes.txt, APK cache, and the path the runner is given.
 `qr_main.c`'s setup step unpacks the libraries from whichever APK has them.
 
-## `libpairipcore.so`
+## `libpairipcore.so`: why this APK does not run
+
+**This APK (100.0.41 from Google Play) cannot run on this port.** It needs an APK
+without the protection.
 
 Google Play's integrity layer (Play Automatic Protection). What the files show:
 
@@ -37,19 +40,28 @@ Google Play's integrity layer (Play Automatic Protection). What the files show:
 - The import's only user is a small stub added at `DT_INIT`, in pages of their
   own (`0x19a4000`-`0x19a7fff` in `libyoyo.so`). No branch from `.text` reaches
   those pages. The stub runs a program named after an asset in the APK.
-- The game's code looks complete and plain in the file: every section's entropy
-  is normal, `.text` has no blanked-out regions, and the natives' prologues are
-  ordinary code. Only a run on hardware can confirm that nothing else depends on
-  the stub.
+- `.text` is plain, but not all of the data is. The start of `g_RomDisk` (the
+  runner's built-in textures, at `0x16a6998`, about 100 KB of it) is scrambled in
+  the file. In `onaftrilogy_nx`'s runner the same 494,980-byte table starts plain,
+  with a count of 18. The game's code only hands it to `RomDisk::Init`, so the
+  stub is the only thing placed to unseal it. (An entropy figure for a whole
+  section hid this; per-block figures show it.)
 - The Java half (`com.pairip.*`) is in the dex, which never runs here.
 
-So the port neither loads nor implements it. `so_execute_init_array()` runs
-`.init_array` only, not `DT_INIT`, so the stub never runs; `ExecuteProgram` stays
-unresolved, on purpose (`tools/imports.cfg`), and the log says so once per
-module. **This is not reverse-engineered or emulated, and it should stay that
-way.** If the hardware shows the game needs what that program does, the answer is
-to take another approach (an older release of the game without it), not to work
-through the protection.
+The first hardware run (2026-11-01) crashes as that predicts, during `Startup`:
+`RomDisk::Init` reads a negative count, `RomDisk::LoadTexture(15)` from
+`GraphicsPerf::Init` passes a null pointer, and `Graphics::CreateTextureFromFile`
+faults at +0xc8 reading the file's magic.
+
+The port neither loads nor implements the library: `so_execute_init_array()` runs
+`.init_array` only, not `DT_INIT`, and `ExecuteProgram` stays unresolved, on purpose
+(`tools/imports.cfg`). **Do not work through the protection:** no reversing or
+emulating it, no faking the environment it checks, no restoring what it seals. The
+game's developer turned it on. The way forward is another APK.
+
+To check an APK: `lib/armeabi-v7a/libpairipcore.so` must not be there, and the
+`lib/armeabi-v7a/` libraries must exist at all. An older release may have an older
+runner, so its natives and imports need checking again (`tools/imports.cfg`).
 
 ## The account service's license check
 
@@ -119,13 +131,14 @@ file: it adds `SLVolumeItf`, which the runner's OpenAL output requires.
 
 ## Roadmap
 
+**Blocked:** waiting for an APK without `libpairipcore.so` (above).
+
 1. **The raw port**
    1. The repository, the launcher (Quadropus Rampage, hazevauks, its icon) and
-      the GitHub Actions build.
-   2. Loading the libraries: imports, constructors. *(written, untested on
-      hardware)*
+      the GitHub Actions build. *(done)*
+   2. Loading the libraries: imports, constructors. *(works on hardware)*
    3. The Java side: the frame loop, touch, gamepad, HTTP failures, extensions.
-      *(written, untested on hardware)*
+      *(written; `Startup` crashes first on this APK, so the rest is untested)*
    4. Graphics (GLES 2 on Mesa), audio, files and saves: from the hardware logs.
 2. **Controls:** the game's own gamepad support, in its default layout. *(written,
    untested on hardware)*
