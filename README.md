@@ -71,7 +71,7 @@ what is under it.
 
 ## Settings
 
-The options (resolution, swapping A and B) are in
+The options (resolution, full screen, swapping A and B) are in
 `sd:/switch/quadropusrampage_nx/config.ini`, written on the first start. Each
 option is explained in the file.
 

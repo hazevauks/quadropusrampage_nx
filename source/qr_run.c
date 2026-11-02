@@ -31,6 +31,7 @@
 #include <sys/stat.h>
 
 #include "dcr_boost.h"
+#include "dcr_config.h"
 #include "dcr_manifest.h"
 #include "dcr_path.h"
 #include "error.h"
@@ -205,6 +206,11 @@ static void startup(void) {
   log_flush_ring();
   g_rn.Startup(ENV, CLS, apk, save, pkg, 0, 0);
   g_started = 1;
+  /* [display] fullscreen: the runner stretches the game's surface over the window.
+   * It reads this flag for touch positions too, so they stay right. */
+  uint8_t *keep_aspect = (uint8_t *)qr_runner_symbol("g_KeepAspectRatio");
+  if (keep_aspect && dcr_config()->fullscreen)
+    *keep_aspect = 0;
   debugPrintf("[game] Startup returned\n");
   log_flush_ring();
 }

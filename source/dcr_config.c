@@ -14,6 +14,7 @@
 static DcrConfig g_cfg = {
     .res_w = 1280,
     .res_h = 720,
+    .fullscreen = 1,
     .boost = 1,
 };
 
@@ -23,6 +24,10 @@ static const CfgOpt k_opts[] = {
     CFG_ROW_RESOLUTION("auto",
                        "Rendering resolution: 720, 1080 or auto (1080 if docked when the game\n"
                        "# starts). The game scales its own picture to it."),
+    {"display", "fullscreen", "true",
+     "Stretch the game over the whole screen. Off: its own proportions, with a\n"
+     "# picture in the bars at the sides.",
+     CFG_BOOL, NULL, &g_cfg.fullscreen, 0, 0, 0, 0},
     CFG_ROW_SWAP_AB("Swap A and B. Off, the face buttons go by position, as on Android: B is the\n"
                     "# game's first button (at the bottom), A its second.",
                     &g_cfg.swap_ab),

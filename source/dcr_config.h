@@ -4,6 +4,7 @@
 
 typedef struct {
   int res_w, res_h;      /* [display] resolution */
+  int fullscreen;        /* [display] fullscreen */
   int swap_ab;           /* [controls] swap_a_b */
   int boost;             /* [performance] boost_cpu_when_loading */
   int gl_selftest;       /* [debug] gl_selftest */

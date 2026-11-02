@@ -117,6 +117,17 @@ The death screen has a second gate: `obj_dead`'s Create event says `if (!mobile(
 spawn_cursor()`, the only one of `spawn_cursor`'s 13 callers with that test. The
 branch over the call (+0x2d4) becomes a nop.
 
+**Open: the pointer shows under the menus.** `obj_cursor_Create_0` already sets depth
+-1,000,000, so depth cannot help: it has only the automatic sprite draw (Draw), and the
+menus are in Draw GUI, which comes later. It needs drawing in the GUI layer, or over the
+frame from the present hook at its position.
+
+## Full screen
+
+`[display] fullscreen` (on by default) writes 0 to `g_KeepAspectRatio` after `Startup`:
+the runner stretches the surface over the window, and its touch conversion reads the
+same flag. Off, the proportions and the picture below come back.
+
 ## The picture in the bars
 
 `RenderSurface_AspectAdjusted` (from `Draw_Room`, with `g_KeepAspectRatio`) draws the
