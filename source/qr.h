@@ -27,7 +27,6 @@ typedef struct QrNatives {
                              void *manufacturer, void *abi, void *abi2, void *bootloader, void *board,
                              void *os_version, void *region, void *version_name, jboolean keyboard);
   void (*HttpResultString)(void *env, void *cls, void *result, jint status, jint id);
-  void (*onGamepadChange)(void *env, void *cls);
   void (*onGPDeviceAdded)(void *env, void *cls, jint id, void *name, void *desc, jint product, jint vendor,
                           jint axes, jint hats, jint button_mask);
   void (*onGPKeyDown)(void *env, void *cls, jint id, jint keycode);
@@ -59,6 +58,7 @@ void qr_input_init(void);         /* qr_input.c */
 void qr_input_poll(void);         /* once a frame, before the runner's Process */
 void qr_input_release(void);      /* the focus is lost: every button and finger up */
 void qr_input_enumerate(void);    /* RunnerJNILib.EnumerateGamepadDevices */
+void qr_input_report_now(void);   /* after Startup, before the first Process */
 
 /* ---------------------------------------------------------- the game loop */
 void qr_game_run(const char *apk); /* qr_run.c */

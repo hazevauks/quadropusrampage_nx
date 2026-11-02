@@ -39,9 +39,8 @@ static const struct {
     NAT(Startup, 1),          NAT(Process, 1),         NAT(initGLFuncs, 1),
     NAT(canFlip, 0),          NAT(TouchEvent, 1),      NAT(Pause, 1),
     NAT(Resume, 1),           NAT(SetKeyValue, 1),     NAT(CreateVersionDSMap, 0),
-    NAT(HttpResultString, 1), NAT(onGamepadChange, 1), NAT(onGPDeviceAdded, 1),
-    NAT(onGPKeyDown, 1),      NAT(onGPKeyUp, 1),       NAT(onGPNativeAxis, 1),
-    NAT(onGPNativeHat, 1),
+    NAT(HttpResultString, 1), NAT(onGPDeviceAdded, 1), NAT(onGPKeyDown, 1),
+    NAT(onGPKeyUp, 1),        NAT(onGPNativeAxis, 1),  NAT(onGPNativeHat, 1),
 #undef NAT
 };
 

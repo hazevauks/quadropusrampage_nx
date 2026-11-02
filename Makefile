@@ -16,4 +16,4 @@ PORT_NPDM_VERSION    := 0.1.0
 include runtime/runtime.mk
 
 # The picture in the bars, built in by .incbin (source/qr_art_data.S)
-$(BUILD)/qr_art_data.o: art/sides.rgba
+$(BUILD)/qr_art_data.o: art/sides.rgb

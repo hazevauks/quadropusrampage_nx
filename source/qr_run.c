@@ -233,8 +233,7 @@ void qr_game_run(const char *apk) {
   dcr_watchdog_start();
   device_keys();
   startup();
-  /* InputManager's listener: the runner enumerates at its next update */
-  g_rn.onGamepadChange(ENV, CLS);
+  qr_input_report_now();
 
   /* ---- onDrawFrame, and the UI thread's input, in turn ---- */
   u64 last_report = armGetSystemTick();

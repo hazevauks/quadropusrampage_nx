@@ -1,5 +1,5 @@
 * text=auto eol=lf
 *.jpg binary
 *.png binary
-*.rgba binary
+*.rgb binary
 *.webp binary

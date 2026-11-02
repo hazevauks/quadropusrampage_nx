@@ -100,6 +100,11 @@ under it (`instance_position`, then the button's alarm).
 `spawn_cursor` makes it only if `check_current_gamepad()` says so, and that script
 opens with: on iOS or Android, no gamepad. So the phones never get the pointer.
 
+**Careful:** the menu asks once, in its Create event. Left to the runner's first
+input update, the pad came a step too late for the first menu (hardware: no pointer
+there, until coming back from a run). `qr_input_report_now()` reports it after
+`Startup`, before the first `Process`, and runs that update (`GamepadUpdateM`) itself.
+
 `qr_loader.c` patches the two comparisons with `os_android` in that script
 (`mov r1, #4` at +0x1b0 and +0x5e0, one word each, after checking the code is
 100.0.28's), so it runs the way it does on a console. `os_type` itself stays
@@ -113,10 +118,14 @@ too: to check on hardware whether touch play in a run changes.
 application surface as a stretched quad, as large as it fits and centred: not a
 viewport, so a wrapped `glViewport` would not see the bars. `qr_art.c` does the same
 arithmetic on `g_ApplicationWidth` / `g_ApplicationHeight` every frame and, from the
-present hook, fills the bars with the matching part of `art/sides.rgba` (597x335,
-stretched to the window, so only its edges show). All GL state it touches is saved
-and put back, as in `dantheman_nx`'s `dtm_splash.c`. The log's `[art]` line gives the
-sizes whenever they change.
+present hook, fills the side bars from `art/sides.rgb`. All GL state it touches is
+saved and put back, as in `dantheman_nx`'s `dtm_splash.c`. The log's `[art]` line
+gives the sizes whenever they change.
+
+The picture is 960x1080 RGB: the edges of a 1920x1080 picture, a quarter of its width
+from each side, next to each other. The source was 597x335: its two sides went through
+Real-ESRGAN (`realesrgan-ncnn-py`) on the PC, then Lanczos to 1920x1080 and the crop.
+Only the result is in the repository.
 
 ## Gamepad
 

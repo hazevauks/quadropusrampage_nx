@@ -167,6 +167,20 @@ void qr_input_enumerate(void) {
   debugPrintf("[input] the gamepad reported to the runner\n");
 }
 
+/* On Android the Java has the devices reported when the activity starts, and
+ * the runner takes them in at its next input update. The game asks for the menu's
+ * pointer once, when the menu is created, and left to the first step the pad came
+ * a step too late for the first menu. So it goes in now, before any step: the
+ * report, then that same update. */
+void qr_input_report_now(void) {
+  qr_input_enumerate();
+  void (*update)(void) = (void (*)(void))qr_runner_symbol("_Z14GamepadUpdateMv");
+  if (update)
+    update();
+  else
+    debugPrintf("[input] no GamepadUpdateM in this runner: the pad comes at its first step\n");
+}
+
 void qr_input_init(void) {
   rt_pad_setup(1, 1);
   rt_pad_slot(&g_pads[0], 0);

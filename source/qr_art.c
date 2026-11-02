@@ -2,10 +2,11 @@
  *
  * The runner keeps the game's aspect ratio: RenderSurface_AspectAdjusted draws
  * the application surface as large as it fits in the window, centred, and what
- * is left stays black. Here, right before the frame is presented, those bars
- * get the matching part of a picture the size of the window, so only its edges
- * ever show. The rectangle is the runner's own arithmetic on its own variables,
- * worked out every frame: the game can resize its surface.
+ * is left stays black. Here, right before the frame is presented, the bars at
+ * the sides get the edges of a picture the size of the window. Only those edges
+ * are kept (art/sides.rgb: a quarter of a 1920x1080 picture from each side, next
+ * to each other). The rectangle is the runner's own arithmetic on its own
+ * variables, worked out every frame: the game can resize its surface.
  *
  * Drawn from the frame's present hook, as dantheman_nx's mark is: OpenGL ES 2,
  * a small program of its own, and everything the draw changes is read from the
@@ -21,9 +22,9 @@
 #include "qr.h"
 #include "util.h"
 
-#define ART_W 597
-#define ART_H 335
-extern const uint8_t qr_art[ART_W * ART_H * 4];
+#define ART_W 960
+#define ART_H 1080
+extern const uint8_t qr_art[ART_W * ART_H * 3];
 
 /* the runner's variables */
 static const int *g_app_w, *g_app_h;
@@ -161,7 +162,8 @@ static GLuint upload(void) {
   G.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   G.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); /* not a power of two */
   G.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-  G.TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, ART_W, ART_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, qr_art);
+  /* a row is 2880 bytes: right under any GL_UNPACK_ALIGNMENT the engine has set */
+  G.TexImage2D(GL_TEXTURE_2D, 0, GL_RGB, ART_W, ART_H, 0, GL_RGB, GL_UNSIGNED_BYTE, qr_art);
   G.BindTexture(GL_TEXTURE_2D, (GLuint)bound);
   G.ActiveTexture((GLenum)active);
   return tex;
@@ -173,21 +175,15 @@ typedef struct {
 } Bar;
 
 /* RenderSurface_AspectAdjusted's arithmetic: as wide as the window if that
- * leaves room above and below, else as high as the window. A bar takes the
- * pixel the picture's edge only partly covers. The number of bars: 0 or 2. */
+ * leaves room above and below (no picture for those: they stay black), else as
+ * high as the window. A bar takes the pixel the game's edge only partly covers.
+ * The number of bars: 0 or 2, left then right. */
 static int find_bars(Bar bar[2]) {
   const int sw = *g_app_w, sh = *g_app_h;
   if (!*g_keep_aspect || sw <= 0 || sh <= 0)
     return 0;
-  const float fit_h = (float)g_w * (float)sh / (float)sw;
-  if (fit_h < (float)g_h) {
-    const int top = (int)ceilf(((float)g_h - fit_h) * 0.5f);
-    if (top <= 0)
-      return 0;
-    bar[0] = (Bar){0, 0, g_w, top};
-    bar[1] = (Bar){0, g_h - top, g_w, top};
-    return 2;
-  }
+  if ((float)g_w * (float)sh / (float)sw < (float)g_h)
+    return 0;
   const float fit_w = (float)g_h * (float)sw / (float)sh;
   const int side = (int)ceilf(((float)g_w - fit_w) * 0.5f);
   if (side <= 0)
@@ -253,7 +249,12 @@ static GLenum draw_bars(const Bar *bar, int n) {
     const Bar *b = &bar[i];
     G.Uniform4f(g_u_rect, 2.0f * (float)b->x / w - 1.0f, 1.0f - 2.0f * (float)b->y / h, 2.0f * (float)b->w / w,
                 -2.0f * (float)b->h / h);
-    G.Uniform4f(g_u_part, (float)b->x / w, (float)b->y / h, (float)b->w / w, (float)b->h / h);
+    /* A quarter of the window's width is half of the picture kept: left, from
+     * its left edge; right, up to its right edge. A wider bar stretches it. */
+    float part = 2.0f * (float)b->w / w;
+    if (part > 0.5f)
+      part = 0.5f;
+    G.Uniform4f(g_u_part, i ? 1.0f - part : 0.0f, 0.0f, part, 1.0f);
     G.DrawArrays(GL_TRIANGLE_STRIP, 0, 4);
   }
   const GLenum err = G.GetError();
