@@ -66,26 +66,37 @@ uintptr_t qr_runner_symbol(const char *name) { return so_try_find_addr_rx(runner
 
 /* The game's own pointer for the menus (obj_cursor, from spawn_cursor: a stick
  * moves it, a button presses what is under it) works on every platform but the
- * phones: check_current_gamepad opens with "os_type is iOS or Android: no
- * gamepad", and tests for Android once more further on. Here both comparisons
- * for Android (mov r1, #4, before YYRValue == int) ask for a platform that does
- * not exist, so the script goes the way it goes on a console. Only where the
- * code is 100.0.28's. */
+ * phones, which two things keep from it. Only where the code is 100.0.28's.
+ *   check_current_gamepad opens with "os_type is iOS or Android: no gamepad",
+ *     and tests for Android once more further on: both comparisons (mov r1, #4,
+ *     before YYRValue == int) ask for a platform that does not exist, so the
+ *     script goes the way it goes on a console.
+ *   obj_dead's Create event, alone of the menus, says "if (!mobile())
+ *     spawn_cursor()": the branch over the call becomes a nop. */
+#define QR_CHECK_GAMEPAD "_Z32gml_Script_check_current_gamepadP9CInstanceS0_R8YYRValueiPPS1_"
+#define QR_DEAD_CREATE "_Z28gml_Object_obj_dead_Create_0P9CInstanceS0_"
 static void native_cursor_on(void) {
-  static const unsigned k_at[] = {0x1b0, 0x5e0};
-  static const uint32_t k_was = 0xe3a01004, k_now = 0xe3a010ff;
-  const uintptr_t fn = qr_runner_symbol("_Z32gml_Script_check_current_gamepadP9CInstanceS0_R8YYRValueiPPS1_");
-  for (unsigned i = 0; fn && i < sizeof k_at / sizeof k_at[0]; i++)
-    if (*(const uint32_t *)(fn + k_at[i]) != k_was) {
-      debugPrintf("[boot] check_current_gamepad is not the code this port knows: no pointer in the menus\n");
+  static const struct {
+    const char *fn;
+    unsigned at;
+    uint32_t was, now;
+  } k_patch[] = {
+      {QR_CHECK_GAMEPAD, 0x1b0, 0xe3a01004, 0xe3a010ff},
+      {QR_CHECK_GAMEPAD, 0x5e0, 0xe3a01004, 0xe3a010ff},
+      {QR_DEAD_CREATE, 0x2d4, 0x1a000011, 0xe320f000},
+  };
+  enum { N = sizeof k_patch / sizeof k_patch[0] };
+  uintptr_t at[N];
+  for (unsigned i = 0; i < N; i++) {
+    const uintptr_t fn = qr_runner_symbol(k_patch[i].fn);
+    at[i] = fn + k_patch[i].at;
+    if (!fn || *(const uint32_t *)at[i] != k_patch[i].was) {
+      debugPrintf("[boot] %s is not the code this port knows: no pointer in the menus\n", k_patch[i].fn);
       return;
     }
-  if (!fn) {
-    debugPrintf("[boot] no check_current_gamepad in this runner: no pointer in the menus\n");
-    return;
   }
-  for (unsigned i = 0; i < sizeof k_at / sizeof k_at[0]; i++)
-    so_patch_code((void *)(fn + k_at[i]), &k_now, sizeof k_now);
+  for (unsigned i = 0; i < N; i++)
+    so_patch_code((void *)at[i], &k_patch[i].now, sizeof k_patch[i].now);
   debugPrintf("[boot] the game's pointer for the menus is on\n");
 }
 

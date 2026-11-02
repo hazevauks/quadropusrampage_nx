@@ -19,7 +19,7 @@ An unofficial Nintendo Switch wrapper for the Android version of
 ---
 
 The port is built on the [android32](https://github.com/aks796/android32)
-runtime. It is not released yet:
+runtime. It is an early release:
 [docs/release-completion.md](docs/release-completion.md) lists what is done and
 what is not, [NOTES.md](NOTES.md) how it works.
 

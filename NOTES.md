@@ -5,9 +5,10 @@ Port of **Quadropus Rampage 100.0.28** (`com.bscotch.quadropus`, versionCode
 [android32](https://github.com/aks796/android32) runtime (submodule at
 `runtime/`, commit `4b5e470`).
 
-State: **plays on hardware** (first run 2026-11-01: handheld, with sound and the
-controller, no crash). The menus' pointer and the picture in the bars below are
-newer than that run and untested. `docs/release-completion.md` has what is left.
+State: **plays on hardware**, handheld, with sound, the controller, the menus' pointer
+and the picture in the bars. Released as 0.1.0; the pointer on the death screen went
+into that release without a run on hardware. `docs/release-completion.md` has what
+is left.
 
 ## The game
 
@@ -110,7 +111,11 @@ there, until coming back from a run). `qr_input_report_now()` reports it after
 100.0.28's), so it runs the way it does on a console. `os_type` itself stays
 Android everywhere else. The script's other callers (`obj_interface`, `obj_store`,
 `o_mainmenu`, `obj_library`, `obj_masteries`, `obj_patchnotes`) now see a gamepad
-too: to check on hardware whether touch play in a run changes.
+too.
+
+The death screen has a second gate: `obj_dead`'s Create event says `if (!mobile())
+spawn_cursor()`, the only one of `spawn_cursor`'s 13 callers with that test. The
+branch over the call (+0x2d4) becomes a nop.
 
 ## The picture in the bars
 
@@ -164,8 +169,8 @@ file: it adds `SLVolumeItf`, which the runner's OpenAL output requires.
       *(done)*
    4. Graphics (GLES 2 on Mesa), audio, files and saves. *(played on hardware)*
 2. **Controls:** the game's own gamepad support, in its default layout; the game's
-   own pointer in the menus. *(the pointer is untested)*
-3. **Features:** nothing to do for ads (above); the picture in the bars. *(untested)*
+   own pointer in the menus. *(done; on the death screen, untested)*
+3. **Features:** nothing to do for ads (above); the picture in the bars. *(done)*
 
 ## Testing
 

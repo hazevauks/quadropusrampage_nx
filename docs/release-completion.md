@@ -11,24 +11,30 @@ Process:
 
 ## Ready for changelog
 
+Nothing yet.
+
+## Released
+
+### 0.1.0
+
 Tested on hardware, handheld:
 
 - [x] Quadropus Rampage 100.0.28 runs from the player's own APK, with sound.
 - [x] The game's own gamepad support in play.
+- [x] The game's own pointer in the menus: a controller alone can use them.
+- [x] A picture in the black bars around the game.
+- [x] The touch screen in the menus.
 
-## Released
+Shipped without a run on hardware:
 
-Nothing yet. The first release, 0.1.0, waits for the two lines below.
+- [ ] The pointer on the death screen.
 
 ## Carry forward
 
-- [ ] The game's own pointer in the menus: a controller alone can use them.
-- [ ] A picture in the black bars around the game.
-- [ ] Saves, HOME and sleep.
+- [ ] Saves, HOME and sleep: not yet seen in a log.
 - [ ] The layout on screen against the buttons (`swap_a_b` in config.ini swaps A
       and B).
-- [ ] The touch screen, in the menus and in play, now that the game always sees a
-      gamepad.
+- [ ] The touch screen in play, now that the game always sees a gamepad.
 - [ ] Docked 1080p, a Pro Controller and a detached pair of Joy-Cons.
 - [ ] The store and the account screens offline.
 - [ ] Builds with Google Play's protection (100.0.41) are refused on purpose
